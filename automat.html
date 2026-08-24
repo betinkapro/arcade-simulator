@@ -295,7 +295,6 @@
             box-shadow: 1px 1px 0 #000;
         }
 
-        /* VYTVOŘENÝ RETRO ODKAZ VE SPODNÍ ČÁSTI */
         .footer-credits {
             margin-top: 18px;
             font-size: clamp(0.5rem, 2vw, 0.65rem);
@@ -315,6 +314,20 @@
             text-shadow: 2px 2px 0 #000;
         }
 
+        /* VAROVNÝ ANGLICKÝ TEXT */
+        .lang-warning {
+            margin-top: 10px;
+            font-size: clamp(0.45rem, 1.8vw, 0.55rem);
+            color: #8b9bb4;
+            text-align: center;
+            line-height: 1.5;
+            max-width: 90%;
+        }
+
+        .lang-warning span {
+            color: #fcea48;
+        }
+
         .settings-panel {
             position: fixed;
             top: 50%;
@@ -326,7 +339,7 @@
             border-radius: 12px;
             box-shadow: 0 10px 0 #000;
             width: 90%;
-            max-width: 340px;
+            max-width: 360px;
             display: flex;
             flex-direction: column;
             gap: 10px;
@@ -380,7 +393,7 @@
 
     <div class="game-wrapper" id="gameWrapper">
         <div class="attempts-count">
-            POKUSY: <span id="attempts">0</span> | <span class="jackpot-highlight">JACKPOTY: <span id="jackpots">0</span></span>
+            <span id="lblAttempts">POKUSY</span>: <span id="attempts">0</span> | <span class="jackpot-highlight"><span id="lblJackpots">JACKPOTY</span>: <span id="jackpots">0</span></span>
         </div>
 
         <div class="arcade-cabinet">
@@ -405,23 +418,28 @@
         </div>
 
         <div class="controls-bar">
-            <button class="btn-main" onclick="toggleSettings()">⚙️ NASTAVENÍ</button>
+            <button class="btn-main" id="btnSettings" onclick="toggleSettings()">⚙️ NASTAVENÍ</button>
         </div>
 
-        <!-- DOLE PŘIDANÝ NÁPIS S ODKAZEM NA GITHUB -->
         <div class="footer-credits">
             <a href="https://github.com/betinkapro" target="_blank" rel="noopener noreferrer">MADE BY BETINKAPRO</a>
+        </div>
+
+        <!-- PŘIDANÝ VAROVNÝ TEXT S VÝKŘIČNÍKEM -->
+        <div class="lang-warning">
+            <span>⚠️</span> WARNING: THIS SCRIPT IS DEFAULTED TO CZECH. IF YOU WANT IT TO BE ENGLISH, CHANGE IT IN SETTINGS (NASTAVENÍ)
         </div>
     </div>
 
     <div class="settings-panel" id="settingsPanel">
-        <h2>NASTAVENÍ</h2>
+        <h2 id="settingsTitle">NASTAVENÍ</h2>
+        <button class="btn-main" onclick="toggleLanguage()" id="langBtn">🌐 JAZYK: ČEŠTINA</button>
         <button class="btn-main" onclick="cycleReelCount()" id="reelCountBtn">VÁLCE: 3</button>
         <button class="btn-main" onclick="toggleSymbols()" id="symbolBtn">REŽIM: ČÍSLA</button>
         <button class="btn-main" onclick="toggleFastSpin()" id="fastSpinBtn">FAST SPIN: VYPNUTO</button>
-        <button class="btn-main" onclick="toggleTheme()">ZAPNOUT/VYPNOUT TÉMA 🎨</button>
-        <button class="btn-main" onclick="resetCount()">RESET STATISTIK 🔄</button>
-        <button class="btn-main" onclick="toggleSettings()" style="margin-top: 5px; border-color: var(--marquee-bg);">ZAVŘÍT</button>
+        <button class="btn-main" onclick="toggleTheme()" id="themeBtn">ZAPNOUT/VYPNOUT TÉMA 🎨</button>
+        <button class="btn-main" onclick="resetCount()" id="resetBtn">RESET STATISTIK 🔄</button>
+        <button class="btn-main" onclick="toggleSettings()" id="closeBtn" style="margin-top: 5px; border-color: var(--marquee-bg);">ZAVŘÍT</button>
     </div>
 
     <div class="confetti-container" id="confettiBox"></div>
@@ -438,6 +456,52 @@
             `<svg class="pixel-icon" viewBox="0 0 8 8" fill="#fcea48"><path d="M0 2h1v1h-1zM3 1h2v1h-2zM7 2h1v1h-1zM0 4h8v3h-8zM1 7h6v1h-6z"/></svg>`
         ];
 
+        const translations = {
+            cs: {
+                attempts: "POKUSY",
+                jackpots: "JACKPOTY",
+                pullLever: "ZATÁHNI ZA PÁKU!",
+                spinning: "ROTACE...",
+                tryAgain: "Zkus to znovu!",
+                jackpotWin: "JACKPOT! VŠECHNA POLÍČKA STEJNÁ! 🚨🎉",
+                settings: "⚙️ NASTAVENÍ",
+                settingsTitle: "NASTAVENÍ",
+                langBtn: "🌐 JAZYK: ČEŠTINA",
+                reels: "VÁLCE: ",
+                mode: "REŽIM: ",
+                modeNumbers: "ČÍSLA",
+                modeIcons: "PIXEL ICONS",
+                fastSpin: "FAST SPIN: ",
+                on: "ZAPNUTO",
+                off: "VYPNUTO",
+                themeBtn: "ZAPNOUT/VYPNOUT TÉMA 🎨",
+                resetBtn: "RESET STATISTIK 🔄",
+                closeBtn: "ZAVŘÍT"
+            },
+            en: {
+                attempts: "ATTEMPTS",
+                jackpots: "JACKPOTS",
+                pullLever: "PULL THE LEVER!",
+                spinning: "SPINNING...",
+                tryAgain: "Try again!",
+                jackpotWin: "JACKPOT! ALL MATCHED! 🚨🎉",
+                settings: "⚙️ SETTINGS",
+                settingsTitle: "SETTINGS",
+                langBtn: "🌐 LANG: ENGLISH",
+                reels: "REELS: ",
+                mode: "MODE: ",
+                modeNumbers: "NUMBERS",
+                modeIcons: "PIXEL ICONS",
+                fastSpin: "FAST SPIN: ",
+                on: "ON",
+                off: "OFF",
+                themeBtn: "TOGGLE THEME 🎨",
+                resetBtn: "RESET STATS 🔄",
+                closeBtn: "CLOSE"
+            }
+        };
+
+        let currentLang = 'cs';
         let reelCount = 3;
         let useEmoji = false;
         let isFastSpin = false;
@@ -458,21 +522,49 @@
             document.getElementById("settingsPanel").classList.toggle("active");
         }
 
+        function toggleLanguage() {
+            currentLang = currentLang === 'cs' ? 'en' : 'cs';
+            updateLanguageTexts();
+        }
+
+        function updateLanguageTexts() {
+            const t = translations[currentLang];
+            
+            document.getElementById("lblAttempts").innerText = t.attempts;
+            document.getElementById("lblJackpots").innerText = t.jackpots;
+            document.getElementById("btnSettings").innerText = t.settings;
+            document.getElementById("settingsTitle").innerText = t.settingsTitle;
+            document.getElementById("langBtn").innerText = t.langBtn;
+            document.getElementById("reelCountBtn").innerText = t.reels + reelCount;
+            document.getElementById("symbolBtn").innerText = t.mode + (useEmoji ? t.modeIcons : t.modeNumbers);
+            document.getElementById("fastSpinBtn").innerText = t.fastSpin + (isFastSpin ? t.on : t.off);
+            document.getElementById("themeBtn").innerText = t.themeBtn;
+            document.getElementById("resetBtn").innerText = t.resetBtn;
+            document.getElementById("closeBtn").innerText = t.closeBtn;
+
+            if (!isSpinning) {
+                document.getElementById("status").innerText = t.pullLever;
+            }
+        }
+
         function cycleReelCount() {
             reelCount = (reelCount % 5) + 1;
-            document.getElementById("reelCountBtn").innerText = "VÁLCE: " + reelCount;
+            const t = translations[currentLang];
+            document.getElementById("reelCountBtn").innerText = t.reels + reelCount;
             renderReelStructure();
         }
 
         function toggleSymbols() {
             useEmoji = !useEmoji;
-            document.getElementById("symbolBtn").innerText = "REŽIM: " + (useEmoji ? "PIXEL ICONS" : "ČÍSLA");
+            const t = translations[currentLang];
+            document.getElementById("symbolBtn").innerText = t.mode + (useEmoji ? t.modeIcons : t.modeNumbers);
             renderReelStructure();
         }
 
         function toggleFastSpin() {
             isFastSpin = !isFastSpin;
-            document.getElementById("fastSpinBtn").innerText = "FAST SPIN: " + (isFastSpin ? "ZAPNUTO" : "VYPNUTO");
+            const t = translations[currentLang];
+            document.getElementById("fastSpinBtn").innerText = t.fastSpin + (isFastSpin ? t.on : t.off);
         }
 
         function toggleTheme() {
@@ -513,9 +605,10 @@
 
             const lever = document.getElementById("lever");
             const status = document.getElementById("status");
+            const t = translations[currentLang];
 
             lever.classList.add("pulled");
-            status.innerText = "ROTACE...";
+            status.innerText = t.spinning;
 
             setTimeout(() => lever.classList.remove("pulled"), 250);
 
@@ -586,6 +679,7 @@
         function evaluateResult(resultIndices) {
             const status = document.getElementById("status");
             const lever = document.getElementById("lever");
+            const t = translations[currentLang];
             let isWin = false;
 
             const isJackpot = resultIndices.every(val => val === resultIndices[0]);
@@ -594,9 +688,9 @@
                 isWin = true;
                 jackpots++;
                 document.getElementById("jackpots").innerText = jackpots;
-                status.innerText = "JACKPOT! VŠECHNA POLÍČKA STEJNÁ! 🚨🎉";
+                status.innerText = t.jackpotWin;
             } else {
-                status.innerText = "Zkus to znovu!";
+                status.innerText = t.tryAgain;
             }
 
             if (isWin) {
